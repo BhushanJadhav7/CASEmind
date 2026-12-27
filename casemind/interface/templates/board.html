@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="simple">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CaseMind — Case Board</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='board.css', v=1) }}" />
+</head>
+<body data-selected-case="{{ selected_case_id }}" data-api-status="{{ health.status }}">
+  <div class="cb-shell" id="cb-shell">
+    <div class="cb-backdrop" id="cb-backdrop"></div>
+
+    <!-- Left Sidebar (216px at 1440px) -->
+    <aside class="cb-sidebar" id="cb-sidebar" aria-label="Cases">
+      <div class="cb-brand">
+        <span class="cb-brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" />
+          </svg>
+        </span>
+        <span class="cb-brand-text">CaseMind</span>
+      </div>
+
+      <button type="button" class="cb-btn cb-btn-primary cb-full" id="cb-new-case-btn" data-i18n="newCase">New Case</button>
+
+      <div class="cb-sidebar-label" data-i18n="casesLabel">Cases</div>
+      <ul class="cb-case-list" id="cb-case-list">
+        {% if cases %}
+          {% for c in cases %}
+            <li>
+              <a
+                href="{{ url_for('case_board_page', case_id=c.case_id) }}"
+                class="cb-case-link {{ 'active' if c.case_id == selected_case_id else '' }}"
+              >
+                <span class="cb-case-link-id cb-mono">{{ c.case_id }}</span>
+                <span class="cb-case-link-title">{{ c.title }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        {% else %}
+          <li class="cb-muted cb-pad-sm" data-i18n="noCasesYet">No cases yet.</li>
+        {% endif %}
+      </ul>
+
+      <div class="cb-sidebar-bottom">
+        <a href="{{ url_for('index') }}" class="cb-nav-back" data-i18n="openChat">← Chat Workspace</a>
+      </div>
+    </aside>
+
+    <!-- Center Workspace -->
+    <div class="cb-center">
+      <div class="cb-offline-banner" id="cb-offline-banner" role="alert" {% if health.status == 'ok' %}hidden{% endif %}>
+        <span data-i18n="offlineBanner">Local model or API is offline. Start Ollama and the API server to refresh case data.</span>
+      </div>
+
+      {% include "board/_topbar.html" %}
+
+      <main class="cb-main" id="cb-main">
+        <!-- Empty state -->
+        <section class="cb-card cb-empty-state" id="cb-empty-state" {% if selected_case_id %}hidden{% endif %}>
+          <h2 data-i18n="emptyTitle">No case selected</h2>
+          <p class="cb-muted" data-i18n="emptyBody">Create a case to review stages, ingredient checklists, missing items, and four-voice findings.</p>
+          <button type="button" class="cb-btn cb-btn-primary" id="cb-empty-new-case-btn" data-i18n="newCase">New Case</button>
+        </section>
+
+        <!-- Loading skeleton -->
+        <div class="cb-skeleton-wrap" id="cb-skeleton" hidden aria-hidden="true">
+          <div class="cb-skel cb-skel-bar"></div>
+          <div class="cb-skel cb-skel-banner"></div>
+          <div class="cb-two-col">
+            <div class="cb-skel cb-skel-card"></div>
+            <div class="cb-skel cb-skel-card"></div>
+          </div>
+          <div class="cb-skel cb-skel-card"></div>
+        </div>
+
+        <!-- Live Board Content (populated strictly from GET /cases/{id}/board) -->
+        <div class="cb-board-content" id="cb-board-content" hidden>
+          {% include "board/_stepper.html" %}
+          {% include "board/_next_step.html" %}
+          <div class="cb-two-col">
+            {% include "board/_ingredients.html" %}
+            {% include "board/_gaps.html" %}
+          </div>
+          {% include "board/_findings.html" %}
+        </div>
+      </main>
+
+      {% include "board/_footer.html" %}
+    </div>
+
+    <!-- Right Source Panel (288px at 1440px, drawer < 1100px) -->
+    {% include "board/_source_panel.html" %}
+  </div>
+
+  <!-- Mark Unavailable Modal -->
+  <div class="cb-modal-backdrop" id="cb-unavail-modal" hidden>
+    <div class="cb-modal" role="dialog" aria-modal="true" aria-labelledby="cb-unavail-title">
+      <h2 id="cb-unavail-title" data-i18n="markUnavailable">Mark Unavailable</h2>
+      <p class="cb-muted" data-i18n="markUnavailableHint">This item will be saved as an explicit gap on the case and recorded in the audit log.</p>
+      <form id="cb-unavail-form">
+        <label class="cb-field">
+          <span data-i18n="itemLabel">Item or log name</span>
+          <input type="text" id="cb-unavail-item" required placeholder="e.g., Windows Security Event Log" />
+        </label>
+        <label class="cb-field">
+          <span data-i18n="reasonLabel">Reason</span>
+          <textarea id="cb-unavail-reason" rows="3" placeholder="e.g., Device was reset before acquisition"></textarea>
+        </label>
+        <div class="cb-modal-actions">
+          <button type="button" class="cb-btn cb-btn-outline" id="cb-unavail-cancel" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="cb-btn cb-btn-primary" data-i18n="saveGap">Save Gap</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Case Modal -->
+  <div class="cb-modal-backdrop" id="cb-new-case-modal" hidden>
+    <div class="cb-modal" role="dialog" aria-modal="true" aria-labelledby="cb-new-case-title">
+      <h2 id="cb-new-case-title" data-i18n="newCase">New Case</h2>
+      <form id="cb-new-case-form">
+        <label class="cb-field">
+          <span data-i18n="caseTitleLabel">Case title</span>
+          <input type="text" id="cb-new-case-input" required placeholder="e.g., Laptop Intrusion Inquiry" />
+        </label>
+        <div class="cb-modal-actions">
+          <button type="button" class="cb-btn cb-btn-outline" id="cb-new-case-cancel" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="cb-btn cb-btn-primary" data-i18n="createCase">Create Case</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="cb-toasts" id="cb-toasts" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='board.js', v=1) }}"></script>
+</body>
+</html>

@@ -1,10 +1,13 @@
-# Core RAG & LangChain
+# Core RAG & LangChain (verified for Python 3.12)
 langchain==0.3.24
 langchain-community==0.3.23
 langchain-core==0.3.56
 langchain-ollama==0.3.2
 ollama==0.4.8
-faiss-cpu==1.11.0
+# GPU FAISS is installed via Miniconda (conda-forge):
+#   conda create -p .\.venv -c conda-forge python=3.12 faiss-gpu
+# For CPU-only / non-conda environments, uncomment the line below:
+# faiss-cpu==1.14.3
 pypdf==5.4.0
 beautifulsoup4==4.13.3
 

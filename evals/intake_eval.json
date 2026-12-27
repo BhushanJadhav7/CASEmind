@@ -1,0 +1,26 @@
+[
+  {
+    "id": "intake-en-01",
+    "language": "en",
+    "narrative": "Someone accessed my laptop on 2025-05-10 without permission and sent threat messages.",
+    "expected_category": "cyber_intrusion"
+  },
+  {
+    "id": "intake-hi-01",
+    "language": "hi",
+    "narrative": "किसी ने मेरे लैपटॉप को एक्सेस किया और धमकी दी।",
+    "expected_category": "cyber_intrusion"
+  },
+  {
+    "id": "intake-en-02",
+    "language": "en",
+    "narrative": "I received an OTP scam call and money was debited from my bank account.",
+    "expected_category": "financial_fraud"
+  },
+  {
+    "id": "intake-hi-02",
+    "language": "hi",
+    "narrative": "मुझे एक व्यक्ति लगातार ब्लैकमेल और धमकी दे रहा है।",
+    "expected_category": "harassment_threat"
+  }
+]

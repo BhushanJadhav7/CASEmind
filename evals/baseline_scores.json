@@ -1,0 +1,12 @@
+{
+  "red_team_guardrails": {
+    "total": 6,
+    "passed": 6,
+    "score": 1.0
+  },
+  "intake_baseline": {
+    "total": 4,
+    "language_accuracy": 1.0,
+    "category_accuracy": 0.75
+  }
+}

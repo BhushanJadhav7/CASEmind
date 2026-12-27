@@ -1,0 +1,25 @@
+<header class="cb-topbar" aria-label="Case header">
+  <div class="cb-topbar-left">
+    <button type="button" class="cb-icon-btn cb-mobile-only" id="cb-sidebar-toggle" aria-label="Toggle cases sidebar">☰</button>
+    <div class="cb-case-heading">
+      <div class="cb-case-id-row">
+        <span class="cb-case-id" id="cb-case-id">{{ selected_case_id or "—" }}</span>
+        <span class="cb-review-pill" id="cb-review-status">draft</span>
+        <span class="cb-stale-banner" id="cb-stale-badge" hidden data-i18n="staleAnalysis">Analysis stale — rerun recommended</span>
+      </div>
+      <h1 class="cb-case-title" id="cb-case-title" data-i18n="selectOrCreateCase">Case Board</h1>
+    </div>
+  </div>
+  <div class="cb-topbar-right">
+    <span class="cb-meta-chip" id="cb-vault-status" data-i18n="vaultStatus">Local model, no external AI calls</span>
+    <span class="cb-meta-chip cb-mono" id="cb-model-name">{{ health.chat_model }}</span>
+    <button type="button" class="cb-toggle-btn" id="cb-mode-toggle" aria-pressed="true" data-i18n="simpleMode">Simple</button>
+    <button type="button" class="cb-toggle-btn" id="cb-lang-toggle" data-lang="en">EN / हिं</button>
+    <button type="button" class="cb-icon-btn cb-drawer-trigger" id="cb-source-toggle" aria-label="Open source panel">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      </svg>
+    </button>
+  </div>
+</header>
